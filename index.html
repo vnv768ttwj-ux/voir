@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Voir, lire, écouter</title>
+<meta name="description" content="Trois aides visuelles : nommer les couleurs, agrandir et lire un texte, écouter un PDF ou un livre.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Voir"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--ink:#e8e8ed;--soft:#b0b0b6;--panel:#1c1c1e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{color-scheme:dark;margin:0;height:100dvh;display:flex;flex-direction:column;background:#000;color:var(--ink);font:21px/1.42 -apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+#tabs{flex:none;display:grid;grid-template-columns:auto auto auto auto;gap:2px;width:min(760px,calc(100% - 20px));margin:10px auto;padding:5px;border-radius:34px;background:var(--panel)}
+#tabs a{display:grid;place-items:center;min-height:54px;border-radius:29px;color:var(--ink);text-decoration:none;font-weight:600;font-size:min(20px,4vw);padding-inline:min(12px,2vw)}
+#tabs a[aria-current]{background:var(--ink);color:#000}
+.immersive #tabs{display:none}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#pages{flex:1;min-height:0;position:relative}
+#pages>*{display:block;position:absolute;inset:0;overflow:auto;overflow-x:hidden}
+#accueil{padding:clamp(28px,6vw,80px) max(16px,2.5vw) 80px}
+#accueil>*{max-width:1240px;margin-inline:auto}
+h1,h2{margin:0;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(56px,10vw,136px);line-height:.98;text-align:center}
+.lead{font-size:clamp(22px,2.4vw,28px);line-height:1.35;color:var(--soft);text-align:center;margin-block:20px clamp(32px,5vw,64px);text-wrap:balance}
+#tiles{display:grid;gap:16px}
+#tiles a{display:grid;grid-template-rows:1fr auto;gap:22px;background:var(--panel);border-radius:28px;padding:clamp(24px,3vw,40px);color:var(--ink);text-decoration:none}
+#tiles svg{width:100%;height:clamp(150px,20vw,250px)}
+h2{font-size:clamp(38px,4.4vw,56px);line-height:1.04;margin-bottom:8px}
+#tiles p{margin:0;color:var(--soft)}
+@media(max-width:839px){#tiles a{grid-template:auto/112px minmax(0,1fr);align-items:center}#tiles svg{height:96px}#tiles a{grid-template-columns:96px minmax(0,1fr);gap:20px}h2{font-size:min(34px,8.4vw)}}
+@media(min-width:840px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#inst{padding-top:clamp(72px,9vw,120px);text-align:center}#how{display:grid;gap:16px;text-align:left}#how div{background:var(--panel);border-radius:28px;padding:28px;color:var(--soft)}#how b{display:block;color:var(--ink);font-size:28px;letter-spacing:-.03em}
+#install{font:inherit;font-weight:600;min-height:60px;padding:10px 28px;border:0;border-radius:30px;background:var(--ink);color:#000}
+@media(min-width:840px){#how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(display-mode:standalone){#inst{display:none}}
+</style></head><body>
+<nav id="tabs" aria-label="Outils"><a href="#accueil">Accueil</a><a href="#couleurs">Couleurs</a><a href="#loupe">Loupe</a><a href="#documents">Documents</a></nav>
+<div id="pages">
+<main id="p-accueil"><div id="accueil"><h1>Voir. Lire. Écouter.</h1><p class="lead">Trois outils pour le quotidien, dans une seule page.</p>
+<div id="tiles">
+<a href="#couleurs"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><pattern id="ray" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="18" fill="#e8e8ed"/></pattern></defs><circle cx="100" cy="100" r="86" fill="none" stroke="#e8e8ed" stroke-width="12"/><path d="M100 38a62 62 0 0 0 0 124z" fill="#8e8e93"/><path d="M100 38a62 62 0 0 1 0 124z" fill="url(#ray)"/></svg><div><h2>Couleurs.</h2><p>Nommer une couleur, composer une tenue.</p></div></a>
+<a href="#loupe"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M137 137l46 46" stroke="#8e8e93" stroke-width="22" stroke-linecap="round"/><circle cx="86" cy="86" r="70" fill="#000" stroke="#e8e8ed" stroke-width="12"/><text x="86" y="112" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="74" letter-spacing="-3" fill="#e8e8ed">Aa</text></svg><div><h2>Loupe.</h2><p>Agrandir un texte et le lire en très grand.</p></div></a>
+<a href="#documents"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M26 22h72l34 34v122H26z" fill="#e8e8ed"/><path d="M98 22l34 34H98z" fill="#8e8e93"/><path d="M44 82h62M44 106h62M44 130h40" stroke="#1c1c1e" stroke-width="10" stroke-linecap="round"/><path d="M150 76a40 40 0 0 1 0 60M168 56a68 68 0 0 1 0 100" fill="none" stroke="#e8e8ed" stroke-width="11" stroke-linecap="round"/></svg><div><h2>Documents.</h2><p>Écouter un PDF ou un livre, et reprendre où l’on s’est arrêté.</p></div></a>
+</div>
+<section id="inst"><h2>Sur l’écran d’accueil.</h2><p class="lead">Installez l’application : elle s’ouvre en plein écran et fonctionne sans connexion.</p>
+<p id="ip" hidden><button id="install">Installer l’application</button></p>
+<div id="how"><div><b>Sur iPhone ou iPad.</b> Dans Safari, touchez le bouton Partager, puis «&nbsp;Sur l’écran d’accueil&nbsp;».</div><div><b>Sur Android.</b> Dans Chrome, ouvrez le menu à trois points, puis touchez «&nbsp;Ajouter à l’écran d’accueil&nbsp;» ou «&nbsp;Installer l’application&nbsp;».</div></div></section>
+</div></main>
+<div id="p-couleurs" hidden></div><div id="p-loupe" hidden></div><div id="p-documents" hidden></div>
+</div>
+<template id="t-couleurs"><style>
+:host{--bg:#000;--panel:#1c1c1e;--btn:#38383b;--ink:#e8e8ed;--soft:#b0b0b6;--k:1}
+*{box-sizing:border-box;min-width:0}
+:host{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:calc(20px*var(--k))/1.45 -apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+nav,main,.in{max-width:1240px;margin:auto;padding-inline:max(16px,2.5vw)}
+nav{display:flex;gap:8px;justify-content:flex-end;padding-block:14px}
+h1,h2,h3,#big{letter-spacing:-.035em;font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(56px,11.5vw,148px);line-height:.98}
+h2{font-size:clamp(42px,6.5vw,80px);line-height:1.04}
+h3{font-size:calc(30px*var(--k));line-height:1.12;margin-bottom:10px}
+p{margin:0 0 12px;max-width:62ch}
+.lead{font-size:calc(clamp(22px,2.4vw,28px)*var(--k));line-height:1.35;color:var(--soft);margin:18px auto 28px;text-wrap:balance}
+#hero{text-align:center;padding:clamp(28px,6vw,80px) 16px clamp(40px,5vw,72px)}
+:host(.busy) #hero{padding-block:0 28px}:host(.busy) h1{font-size:clamp(36px,5vw,56px)}:host(.busy) #hero .lead{display:none}#hero .row{justify-content:center}:host(.busy) #hero .row{margin-top:18px}#camt{margin:18px auto 0}#camt:empty{display:none}#vid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button,.file,select,input[type=text]{font:inherit;font-weight:600;min-height:56px;padding:12px 24px;border:0;border-radius:30px;background:var(--btn);color:var(--ink);cursor:pointer}
+.file{display:inline-flex;align-items:center;position:relative}
+.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.main,[aria-pressed=true]{background:var(--ink)!important;color:#000}
+[aria-pressed=true]::before{content:"✓ "}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.file:focus-within{outline:4px solid var(--ink);outline-offset:4px}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:860px;margin:0 auto 24px;padding:5px;border-radius:36px;background:var(--panel)}
+#modes button{padding:10px 4px;background:none}
+main{scroll-margin-top:12px}
+#work{display:grid;gap:16px}
+.tile{background:var(--panel);border-radius:28px;padding:clamp(20px,3vw,40px)}
+#out{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;min-height:calc(250px*var(--k))}
+#big{font-size:min(clamp(48px,9vw,104px)*var(--k),17.5cqi);line-height:1;margin-bottom:16px;max-width:none;overflow-wrap:break-word}
+#big.long{font-size:min(clamp(40px,5vw,60px)*var(--k),13cqi);line-height:1.05}
+#text{font-size:1.15em}
+#note{color:var(--soft)}
+#warn{background:#000;border-radius:20px;padding:14px 18px}
+#view{align-self:start;overflow:auto;max-height:76vh;border-radius:28px;background:#000}
+#stage{position:relative;width:100%;overflow:hidden}
+#zone{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}#zone span{color:var(--soft);margin-right:8px}
+canvas{display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+.pt{position:absolute;width:48px;aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #e8e8ed;border-radius:50%;box-shadow:0 0 0 4px #000,inset 0 0 0 3px #000;pointer-events:none}
+.pt b{position:absolute;left:88%;top:-14px;background:#000;color:#e8e8ed;padding:0 10px;border-radius:14px;font-size:24px}
+#sample{text-align:center;color:var(--soft);margin:0 auto 16px}
+#tools{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;margin-top:20px}
+#tools label{color:var(--soft)}
+input[type=range]{display:block;width:260px;max-width:100%;height:44px;accent-color:#b0b0b6}
+#wbt{color:var(--soft);margin-top:12px}
+.band{padding-block:clamp(80px,11vw,150px)}
+.band>.in>h2,.band>.in>.lead{text-align:center}
+#dress{background:#111113;margin-top:clamp(80px,10vw,130px)}
+#add{max-width:760px;margin:auto}
+#stat{text-align:center;margin:18px auto}#undo{display:block;margin:auto}
+select{appearance:none;padding-right:52px;background-image:linear-gradient(45deg,transparent 50%,#e8e8ed 50%),linear-gradient(-45deg,transparent 50%,#e8e8ed 50%);background-size:9px 9px;background-position:right 29px center,right 20px center;background-repeat:no-repeat}
+#name{flex:1 1 240px;cursor:text}#name::placeholder{color:#c0c0c6;opacity:1;font-weight:400}
+#list h3{margin:44px 0 16px;font-size:calc(36px*var(--k))}
+#list li select{display:block;margin-top:14px}
+#list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+#list li{background:#232326;border-radius:28px;padding:28px}
+#list strong{display:block;font-size:1.5em;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+#list .row{margin:18px 0 12px}
+.three{display:grid;gap:16px;margin-top:44px}.three p{color:var(--soft);margin:0}
+#fams{margin-top:18px}#fams button{padding:10px 18px}
+#end{text-align:center;padding:0 16px 170px}#end h2{margin-bottom:28px}
+#mini{position:fixed;left:0;right:0;bottom:0;margin:0;max-width:none;padding:14px 20px;background:var(--panel);border-radius:28px 28px 0 0;font-size:calc(34px*var(--k));line-height:1.15;letter-spacing:-.03em;font-weight:700;text-align:center;z-index:2}
+@media(max-width:600px){#modes [aria-pressed=true]::before{content:none}#modes{grid-template-columns:repeat(2,minmax(0,1fr))}#zone{display:grid;grid-template-columns:1fr 1fr}#zone span{grid-column:1/-1}#zone button{padding:10px 8px}nav button{padding:10px 16px}}
+@media(min-width:900px){#work{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}#out{order:2}.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<nav aria-label="Réglages"><button id="less" aria-label="Texte plus petit">A −</button><button id="more" aria-label="Texte plus grand">A +</button><button id="auto" aria-pressed="false" aria-label="Lire à voix haute" hidden>Voix auto</button></nav>
+<header id="hero"><h1>Quelle couleur ?</h1><p class="lead">Visez un objet, touchez&#8209;le à l’écran, lisez sa couleur.</p>
+<div class="row"><button id="cam" class="main">Caméra en direct</button><label class="file"><span>Prendre ou choisir une photo</span><input id="file" type="file" accept="image/*"></label></div><p id="camt" role="status"></p></header>
+<main id="tool">
+<div id="modes"><button data-m="name" aria-pressed="true">Nommer</button><button data-m="cmp" aria-pressed="false">Comparer</button><button data-m="fit" aria-pressed="false">Ma tenue</button><button data-m="find" aria-pressed="false">Repérer</button></div>
+<p id="sample">Photo d’exemple : touchez un objet pour essayer.</p>
+<div id="work">
+<section id="out" class="tile"><div aria-live="polite"><p id="big"></p><p id="text"></p><p id="warn" hidden></p><p id="note"></p></div>
+<div class="row"><button id="say" hidden>Écouter</button><button id="lock" hidden>Garder ce choix</button><button id="again" hidden>Nouvelle comparaison</button></div>
+<div id="fams" class="row" hidden></div></section>
+<div id="view"><div id="stage"><canvas id="cv" tabindex="0" role="img" aria-label="Photo. Touchez un point, ou utilisez les flèches du clavier."></canvas><video id="vid" playsinline muted hidden></video><div id="pts"></div></div></div>
+</div>
+<div id="zone" role="group" aria-label="Taille de la zone lue"><span>Zone lue</span><button data-z="0">Point</button><button data-z="1">Moyenne</button><button data-z="2">Grande</button><button data-z="3">Très grande</button></div>
+<div id="tools"><div class="row"><button id="cam2">Caméra en direct</button><button id="zout" aria-label="Réduire la photo">Zoom −</button><button id="zin" aria-label="Agrandir la photo">Zoom +</button><button id="wb" aria-pressed="false">Corriger la lumière</button></div>
+<label>Luminosité de la photo à l’écran<input id="dim" type="range" min="25" max="100" value="70"></label></div>
+<p id="wbt" role="status"></p>
+</main>
+<section id="dress" class="band"><div class="in"><h2>Ma garde-robe.</h2>
+<p class="lead">Touchez un vêtement sur la photo, donnez&#8209;lui un nom et un type, puis enregistrez-le.</p>
+<form id="add" class="row"><input type="text" id="name" maxlength="60" aria-label="Nom du vêtement" placeholder="Ex. : pull en laine" autocomplete="off"><select id="kind" aria-label="Type de vêtement"><option value="haut">Haut</option><option value="bas">Bas</option><option value="robe">Robe</option><option value="chaussures">Chaussures</option><option value="autre">Autre</option></select><button class="main">Enregistrer</button></form>
+<p id="stat" role="status"></p><button id="undo" hidden>Annuler la suppression</button><div id="list"></div></div></section>
+<section class="band"><div class="in"><h2>Bon à savoir.</h2>
+<div class="three"><div class="tile"><h3>Une feuille blanche.</h3><p>L’éclairage et l’appareil photo peuvent fausser une couleur. Placez une feuille blanche dans la photo, puis utilisez « Corriger la lumière ».</p></div>
+<div class="tile"><h3>Pas pour la sécurité.</h3><p>Ne vous fiez pas à cette page pour les feux de circulation, les fils électriques, les médicaments ou la cuisson des aliments.</p></div>
+<div class="tile"><h3>Vos photos restent ici.</h3><p>Pour nommer une couleur, les photos et l’image de la caméra sont analysées sur votre appareil. Elles ne sont ni envoyées ni conservées. La garde-robe est enregistrée uniquement sur cet appareil.</p></div></div></div></section>
+<footer id="end"><h2>À vous.</h2><button id="go" class="main">Prendre ou choisir une photo</button></footer>
+<p id="mini" aria-hidden="true" hidden></p></template>
+<template id="t-loupe"><style>
+:host{--bg:#000;--panel:#1c1c1e;--btn:#38383b;--ink:#e8e8ed;--soft:#b0b0b6;--k:1;--r:48px}
+*{box-sizing:border-box;min-width:0}
+:host{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:calc(20px*var(--k))/1.45 -apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+nav,main,.in{max-width:1240px;margin:auto;padding-inline:max(16px,2.5vw)}
+nav{display:flex;gap:8px;justify-content:flex-end;padding-block:14px}
+h1,h2,h3{letter-spacing:-.035em;font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(56px,10.5vw,136px);line-height:.98}
+h2{font-size:clamp(42px,6.5vw,80px);line-height:1.04}
+h3{font-size:calc(30px*var(--k));line-height:1.12;margin-bottom:10px}
+p{margin:0 0 12px;max-width:62ch}
+.lead{font-size:calc(clamp(22px,2.4vw,28px)*var(--k));line-height:1.35;color:var(--soft);margin:18px auto 28px;text-wrap:balance}
+#hero{text-align:center;padding:clamp(24px,5vw,64px) 16px clamp(36px,4vw,60px)}
+#hero .row{justify-content:center}
+:host(.busy) #hero{padding-block:0 28px}:host(.busy) h1{font-size:clamp(36px,5vw,56px);margin-bottom:18px}:host(.busy) #hero .lead{display:none}
+button,.file{font:inherit;font-weight:600;min-height:56px;padding:12px 24px;border:0;border-radius:30px;background:var(--btn);color:var(--ink);cursor:pointer}
+.file{display:inline-flex;align-items:center;position:relative}
+.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.main,[aria-pressed=true]{background:var(--ink);color:#000}
+[aria-pressed=true]::before{content:"✓ "}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.file:focus-within{outline:4px solid var(--ink);outline-offset:4px}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{color:var(--soft);text-align:center;margin:0 auto 16px}.msg:empty{display:none}
+#hero .msg{margin:18px auto 0}
+main{scroll-margin-top:12px}
+#view{overflow:auto;height:min(66vh,680px);border-radius:28px;background:#000;box-shadow:inset 0 0 0 2px #38383b;overscroll-behavior:contain;cursor:grab}
+#stage{position:relative;width:100%}
+canvas,video{display:block;width:100%}
+video{position:absolute;inset:0;height:100%}
+#tools{display:grid;gap:18px 32px;margin-top:20px}
+label.s{color:var(--soft)}
+input[type=range]{display:block;width:100%;max-width:420px;height:48px;accent-color:#b0b0b6}
+:host(.full){overflow:hidden}
+:host(.full) #view{position:fixed;inset:0;height:auto;border-radius:0;z-index:5;padding-bottom:90px}
+#bar{display:none}:host(.full) #bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:#1c1c1e;padding:10px 12px;justify-content:center;gap:8px;flex-wrap:nowrap}
+#bar button{padding:10px 18px}
+.band{padding-block:clamp(72px,9vw,130px)}
+#read{background:#111113;margin-top:clamp(56px,8vw,110px);scroll-margin-top:0}
+#read h2,#read .lead{text-align:center}
+#page{background:#000;border-radius:28px;padding:clamp(20px,4vw,56px);margin:24px 0;min-height:260px;font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-size:var(--r);line-height:1.35;overflow-wrap:break-word}
+#page p{max-width:none;margin:0 0 .5em}
+#page .on{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.18em}
+#step{justify-content:space-between;margin-bottom:20px}#step button{flex:1 1 110px;padding-inline:8px}#pos{flex:0 1 auto;text-align:center;color:var(--soft);padding-inline:10px}
+textarea{font:inherit;width:100%;min-height:150px;padding:18px 22px;border:0;border-radius:28px;background:var(--panel);color:var(--ink);margin:14px 0}
+textarea::placeholder{color:#c0c0c6;opacity:1}
+details{margin-top:28px}summary{cursor:pointer;font-weight:600;min-height:48px;padding:10px 0}
+.three{display:grid;gap:16px;margin-top:44px}.three p{color:var(--soft);margin:0}
+.tile{background:var(--panel);border-radius:28px;padding:clamp(20px,3vw,40px)}
+#tips h2{text-align:center}
+@media(max-width:600px){nav button,#bar button{padding:10px 15px}#view{height:58vh}}
+@media(min-width:900px){#tools{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mid{justify-content:center}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;border-radius:36px;background:#000}
+.seg button{padding:10px 6px;line-height:1.2;background:none}.seg [aria-pressed=true]{background:var(--ink)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin:0 auto;background:var(--panel)}
+#styles{display:grid;gap:12px;justify-items:start}#styles .seg{width:100%}
+#tools input{max-width:none;margin-bottom:8px}
+#page.solo{display:grid;place-items:center;text-align:center;letter-spacing:-.015em;text-wrap:balance}#page.solo p{margin:0}
+#page{min-height:clamp(280px,42vh,420px)}
+#step{max-width:720px;margin-inline:auto}
+#end{text-align:center;padding:0 16px clamp(90px,12vw,160px)}#end h2{margin-bottom:28px}
+@media(max-width:600px){.seg [aria-pressed=true]::before{content:none}.seg button{font-size:min(1em,4.8vw)}}
+</style>
+<nav aria-label="Taille de l’interface"><button id="less" aria-label="Interface plus petite">A −</button><button id="more" aria-label="Interface plus grande">A +</button></nav>
+<header id="hero"><h1>Loupe de lecture</h1><p class="lead">Visez un texte, agrandissez&#8209;le, puis lisez&#8209;le ou écoutez&#8209;le.</p>
+<div class="row"><button id="cam" class="main">Caméra en direct</button><label class="file"><span>Prendre ou choisir une photo</span><input id="file" type="file" accept="image/*"></label></div><p id="camt" class="msg" role="status"></p></header>
+<main id="tool">
+<p id="info" class="msg" role="status">Exemple : un menu imaginaire. Faites glisser l’image pour la parcourir.</p>
+<div id="view" tabindex="0" role="region" aria-label="Image agrandie. Faites défiler pour la parcourir."><div id="stage"><canvas id="cv"></canvas><video id="vid" playsinline muted hidden></video></div></div>
+<div id="bar"><button data-zoom="-" aria-label="Réduire">−</button><button data-zoom="+" aria-label="Agrandir">+</button><button id="hold2">Figer</button><button id="exit">Fermer</button></div>
+<div class="row mid" style="margin-top:24px"><button id="go" class="main">Lire le texte</button><button id="part" hidden>Lire la partie visible</button><button id="hold" hidden>Figer l’image</button><button id="torch" aria-pressed="false" hidden>Lampe</button><button id="full">Plein écran</button></div>
+<p class="msg" style="margin:16px auto 0">L’image est lue sur votre appareil. Elle n’est jamais envoyée.</p>
+<div id="tools">
+<div class="tile"><h3>Plus grand.</h3><label class="s" for="zoom">Agrandissement : <span id="zt"></span></label><input id="zoom" type="range" min="1" max="10" step="0.25"><div class="row"><button data-zoom="-" aria-label="Réduire">Zoom −</button><button data-zoom="+" aria-label="Agrandir">Zoom +</button></div></div>
+<div class="tile"><h3>Plus net.</h3><label class="s" for="con">Contraste</label><input id="con" type="range" min="1" max="3" step="0.1"><div id="styles"><div class="seg"><button data-s="dark">Clair sur noir</button><button data-s="soft">Noir sur gris</button><button data-s="raw">Image d’origine</button></div><button id="inv">Inverser</button></div></div>
+</div></main>
+<section id="read" class="band"><div class="in"><h2>Le texte.</h2>
+<p id="stat" class="lead" role="status">Exemple. «&nbsp;Lire le texte&nbsp;» le remplacera par celui de votre image.</p>
+<div class="seg two"><button id="mOne" aria-pressed="true">Phrase par phrase</button><button id="mAll" aria-pressed="false">Tout le texte</button></div><div class="row mid"><button id="stop" hidden>Annuler</button></div>
+<div id="page"></div>
+<div id="step" class="row"><button id="prev">Précédente</button><span id="pos"></span><button id="next">Suivante</button></div>
+<div class="row mid"><button id="say" class="main" hidden>Écouter</button><button id="slow" aria-pressed="false" hidden>Voix lente</button><button data-r="-" aria-label="Texte lu plus petit">Texte −</button><button data-r="+" aria-label="Texte lu plus grand">Texte +</button><button id="copy">Copier le texte</button><button id="save">Garder dans mes documents</button></div>
+<p class="msg" style="margin:24px auto 0">La transcription peut contenir des erreurs. Pour une dose, un prix, une date ou un numéro, vérifiez toujours sur l’original avec la loupe.</p>
+<details><summary>Lire un texte déjà écrit</summary><textarea id="own" aria-label="Texte à lire en grand" placeholder="Collez ici un message ou un article."></textarea><button id="use">Afficher en grand</button></details>
+</div></section>
+<section id="tips" class="band"><div class="in"><h2>Bien lire.</h2><div class="three">
+<div class="tile"><h3>Figez l’image.</h3><p>Une fois le texte dans le cadre, figez-le. Vous pouvez reposer le téléphone et lire sans trembler.</p></div>
+<div class="tile"><h3>Évitez les reflets.</h3><p>Inclinez un peu le papier brillant. Si le texte d’origine est clair sur un fond foncé, touchez «&nbsp;Inverser&nbsp;».</p></div>
+<div class="tile"><h3>Rien n’est gardé.</h3><p>La loupe n’enregistre ni vos images ni vos textes, sauf si vous touchez «&nbsp;Garder dans mes documents&nbsp;». La lecture se fait sur votre appareil, sans rien envoyer.</p></div></div></div></section>
+<footer id="end"><h2>À vous.</h2><button id="again" class="main">Prendre ou choisir une photo</button></footer>
+</template>
+<template id="t-documents"><style>
+:host{color-scheme:dark;--bg:#000;--ink:#e8e8ed;--soft:#38383b;--panel:#1c1c1e;--mute:#b0b0b6;--acc:#e8e8ed;--on:#000;--mark:#38383b;--size:30px;background:var(--bg);color:var(--ink);font:21px/1.42 -apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+:host([data-fond=blanc]){color-scheme:light;--bg:#fff;--ink:#1d1d1f;--soft:#e3e3e6;--panel:#f2f2f4;--mute:#5f5f64;--acc:#1d1d1f;--on:#fff;--mark:#dcdce0}
+@media(prefers-color-scheme:light){:host([data-fond=auto]){color-scheme:light;--bg:#fff;--ink:#1d1d1f;--soft:#e3e3e6;--panel:#f2f2f4;--mute:#5f5f64;--acc:#1d1d1f;--on:#fff;--mark:#dcdce0}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}h1,h2{letter-spacing:-.035em;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button{min-height:60px;padding:8px 22px;border:0;border-radius:30px;background:var(--soft);font-weight:600;line-height:1.15;cursor:pointer;touch-action:manipulation}
+button:active{opacity:.75}
+button:disabled{opacity:.45}
+:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.main{background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;gap:14px}
+svg{fill:currentColor;flex:none}
+/* Liste */
+#lib{min-height:100%;max-width:980px;margin:auto;padding:clamp(28px,6vw,72px) 16px 90px;display:flex;flex-direction:column;gap:20px}
+#lib h1{font-size:clamp(52px,10vw,120px);line-height:.98;text-align:center}
+.lead{font-size:clamp(22px,2.4vw,28px);line-height:1.35;color:var(--mute);text-align:center;max-width:32em;margin:0 auto 12px;text-wrap:balance}
+#add{min-height:84px;font-size:26px;width:min(100%,560px);margin:0 auto 16px;border-radius:42px}#add svg{width:32px;height:32px}
+#cancel,#getv,#set1{align-self:center}
+#list{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+#list li{background:var(--panel);border-radius:28px;padding:28px;display:grid;gap:14px;align-content:space-between}
+#list h2{font-size:30px;line-height:1.12;overflow-wrap:anywhere}#list p{color:var(--mute)}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;gap:10px}
+.row .main{flex:1;font-size:24px;min-height:68px;border-radius:34px}
+details{background:var(--panel);border-radius:28px;padding:8px 28px}
+summary{font-weight:600;min-height:60px;padding:16px 0;cursor:pointer}
+details p,details ol{margin:4px 0 18px;color:var(--mute)}details li{margin-bottom:10px}
+.note{font-size:19px;color:var(--mute)}#sync{text-align:center;max-width:34em;margin:12px auto 0}
+#msg{background:var(--panel);border-radius:28px;padding:20px 28px;font-size:24px;font-weight:600;text-align:center}
+/* Lecture */
+#read{height:100%;max-width:1240px;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#top{padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+#top button{min-height:50px;font-size:18px;padding:4px 16px}
+#text{overflow-y:auto;padding:18px 18px 40vh;font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-size:var(--size);line-height:1.42;overflow-wrap:break-word;-webkit-overflow-scrolling:touch}
+#text p{margin:0 auto .8em;max-width:34em}
+#text span{cursor:pointer;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#text .now{background:var(--mark);box-shadow:0 0 0 6px var(--mark);text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.16em}
+#ctl{padding:14px 12px max(14px,env(safe-area-inset-bottom,0px));display:grid;gap:10px;background:var(--panel);border-radius:28px 28px 0 0}
+#play{min-height:68px;font-size:28px;width:100%;padding:4px;border-radius:34px}#play svg{width:28px;height:28px}
+#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#nav button{padding:2px;font-size:min(17px,4.3vw);min-height:50px;display:flex;align-items:center;justify-content:center;gap:4px}
+#nav svg{width:18px;height:18px}
+#say{font-size:18px;line-height:1.25;text-align:center;color:var(--mute)}
+#say:empty{display:none}
+@media(orientation:landscape) and (max-height:520px){
+ #read{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr)}
+ #text{grid-column:1;grid-row:1/3}#top{grid-column:2;gap:6px}#top button{padding:4px 10px;font-size:17px}
+ #ctl{grid-column:2;align-content:start;border-radius:28px 0 0 0}#nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:700px) and (min-height:700px){#top button{font-size:21px;min-height:56px}#play{min-height:76px;font-size:32px;max-width:620px;margin:auto}#nav{width:100%;max-width:820px;margin:auto}#nav button{font-size:21px;min-height:56px;gap:10px}#nav svg{width:24px;height:24px}#say{font-size:23px}}
+/* Fenêtres */
+dialog{width:min(620px,calc(100% - 24px));max-height:92%;overflow:auto;border:0;border-radius:28px;background:var(--panel);color:var(--ink);padding:28px;box-shadow:0 0 0 2px var(--soft)}
+dialog::backdrop{background:#000c}
+dialog h2{font-size:36px;line-height:1.06;margin-bottom:20px}
+.stackv{display:grid;gap:16px}
+.step{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;gap:10px;align-items:center;text-align:center;font-weight:600}
+.step button{font-size:32px;padding:0}
+select,input[type=number]{width:100%;min-height:64px;border:0;border-radius:24px;background:var(--soft);padding:8px 20px;font-size:22px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;border-radius:36px;background:var(--bg)}
+.three button{padding:6px 2px;font-size:19px;background:none}
+.three [aria-pressed=true]{background:var(--acc);color:var(--on)}
+label{font-weight:600}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<main id="lib">
+ <h1>Mes documents</h1>
+ <p class="lead">Ajoutez un PDF ou un livre, puis écoutez&#8209;le. L’endroit où vous vous arrêtez est gardé.</p>
+ <button id="add" class="main"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg>Ajouter un PDF ou un livre</button>
+ <input id="file" type="file" accept="application/pdf,.pdf,application/epub+zip,.epub" multiple hidden>
+ <p id="msg" role="status" hidden></p>
+ <button id="cancel" hidden>Annuler</button>
+ <button id="getv" hidden>Installer la voix naturelle, gratuite</button>
+ <ul id="list"></ul>
+ <button id="set1">Voix et affichage</button>
+ <details><summary>Mettre en lecture un document de l'app Livres</summary>
+  <ol><li>Dans Livres, touchez les trois petits points sous le document.</li><li>Touchez Partager, puis Enregistrer dans Fichiers.</li><li>Revenez ici, touchez Ajouter et choisissez le fichier.</li></ol>
+  <p>Si Partager n'est pas proposé, le livre est protégé par l'éditeur. C'est le cas de la plupart des livres achetés.</p>
+  <p>Pour ces livres, l'iPhone sait les lire lui-même : Réglages, Accessibilité, puis la rubrique de lecture du contenu à voix haute, et activez « Énoncer le contenu de l'écran ». Ouvrez ensuite le livre et glissez deux doigts du haut vers le bas de l'écran.</p></details>
+ <p id="sync" class="note">Vos PDF et l'endroit où vous vous arrêtez sont gardés sur cet appareil.</p>
+</main>
+
+<main id="read" hidden>
+ <div id="top">
+  <button id="back">Retour</button>
+  <button id="where" aria-label="Choisir une page">Page</button>
+  <button id="set2">Réglages</button>
+ </div>
+ <div id="text" tabindex="-1"></div>
+ <div id="ctl">
+  <p id="say" role="status"></p>
+  <button id="play" class="main"><svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true"><path id="ico" d="M5 2l17 10L5 22z"/></svg><b id="playt">Lire</b></button>
+  <div id="nav">
+   <button id="pp" aria-label="Page précédente"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 3v18L1 12zM23 3v18L12 12z"/></svg>Page</button>
+   <button id="sp" aria-label="Phrase précédente"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M18 3v18L5 12z"/></svg>Phrase</button>
+   <button id="sn" aria-label="Phrase suivante"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M6 3l13 9L6 21z"/></svg>Phrase</button>
+   <button id="pn" aria-label="Page suivante"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M1 3l11 9L1 21zM12 3l11 9-11 9z"/></svg>Page</button>
+  </div>
+ </div>
+</main>
+
+<dialog id="dset" aria-labelledby="hs"><h2 id="hs">Réglages</h2><div class="stackv">
+ <div class="step"><button id="r-" aria-label="Lire moins vite">−</button><span id="rv" role="status"></span><button id="r+" aria-label="Lire plus vite">+</button></div>
+ <div class="step"><button id="t-" aria-label="Texte plus petit">−</button><span id="tv" role="status"></span><button id="t+" aria-label="Texte plus grand">+</button></div>
+ <div class="three"><button data-f="auto">Fond auto</button><button data-f="noir">Fond noir</button><button data-f="blanc">Fond blanc</button></div>
+ <div><label for="voice">Voix</label><select id="voice"></select></div>
+ <button id="test">Essayer la voix</button>
+ <p class="note">La voix naturelle est calculée sur votre appareil : le texte n'est pas envoyé. Voix Siwis (CC BY 4.0), moteurs libres Piper et eSpeak NG.</p>
+ <button class="main" data-x>Fermer</button>
+</div></dialog>
+
+<dialog id="dpage" aria-labelledby="hp"><h2 id="hp">Aller à la page</h2><form id="fpage" class="stackv">
+ <label for="num" id="numl">Numéro de page</label><input id="num" type="number" inputmode="numeric" min="1">
+ <button class="main">Lire cette page</button>
+ <button type="button" id="begin">Recommencer au début</button>
+ <button type="button" data-x>Fermer</button>
+</form></dialog>
+
+<dialog id="dask" aria-labelledby="ha"><h2 id="ha"></h2><div class="stackv"><p id="askt"></p>
+ <button id="yes" class="main"></button><button id="no"></button></div></dialog>
+
+</template>
+<script src="shell.js"></script>
+<script src="couleurs-calculs.js"></script><script src="couleurs.js"></script>
+<script src="texte.js"></script><script src="loupe.js"></script><script src="documents.js"></script>
+<script src="demarrage.js"></script>
+</body></html>
